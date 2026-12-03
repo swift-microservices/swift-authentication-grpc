@@ -14,7 +14,7 @@ provisioning issues and renews certificates. The examples use grpc-swift-nio-tra
 swift-nio-extras 1.35.1, grpc-swift-extras 2.2.0, and swift-service-lifecycle 2.11.0 or later.
 For environment overrides and reusable configuration adapters, see <doc:ConfiguringTransportCredentials>.
 
-## Provision the certificate directory
+### Provision the certificate directory
 
 Issue a certificate/key pair per workload instance with the required TLS purposes and server
 DNS SANs. Separate production and non-production CA trust. Mount the renewable directory at
@@ -29,7 +29,7 @@ DNS SANs. Separate production and non-production CA trust. Mount the renewable d
 Use scoped enrollment credentials, remove them after enrollment, and protect CA signing
 material. Start the application after the initial files are available.
 
-## Prime the reloader
+### Prime the reloader
 
 The composition target declares the imported products below from grpc-swift-2,
 grpc-swift-nio-transport, grpc-swift-extras, swift-log, swift-nio-extras, and
@@ -70,7 +70,7 @@ or mismatched material fails startup. Create one reloader per pair and reuse it 
 certificate supports the transports' client/server purposes. Configure destination trust
 separately.
 
-## Configure client and server transports
+### Configure client and server transports
 
 Use the destination DNS name covered by its certificate and retain full server verification:
 
@@ -106,7 +106,7 @@ matching a client DNS name; the mTLS listener requires the certificate. Clients 
 `.fullVerification` for the server hostname. Choose connection age and drain grace to fit
 certificate lifetime and RPC duration, including long-running streams.
 
-## Run the lifecycle
+### Run the lifecycle
 
 Construct the `GRPCServer` with its service implementations, then run it with the client and
 reloader:
@@ -123,7 +123,7 @@ Running the reloader starts periodic updates. New handshakes use the refreshed p
 connections retain their TLS session until reconnection or draining. Scope user bearer
 interceptors as described in <doc:InterceptorsAndPrincipals>.
 
-## Renew certificates on disk
+### Renew certificates on disk
 
 Renewal is the deployment's job, not the application's. With Smallstep's `step-ca`, for
 example, a `smallstep/step-cli` renewer companion runs beside each workload, with a private CA
@@ -156,13 +156,13 @@ shutdown before the usable certificate expires. CA outages allow continued use o
 material while renewal retries; recovery after expiry requires controlled enrollment. Rotate
 trust roots separately with overlap and a tested transport rebuild or rolling restart.
 
-## Other mTLS clients
+### Other mTLS clients
 
 A client of another system with its own trust, such as a Temporal client, uses a separate
 certificate/key pair, its own configuration scope, and its own primed reloader, run in the same
 `ServiceGroup`. Reuse the configuration adapters, not the service credentials.
 
-## Verify renewal
+### Verify renewal
 
 Use real TLS connections to check rejection of missing, untrusted, or expired client certificates
 and incorrect server hostnames. After renewal, confirm the new certificate serial and expiry

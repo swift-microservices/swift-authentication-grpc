@@ -18,7 +18,7 @@ authentication ends the call with `RPCError(code: .unauthenticated)` before the 
 mTLS secures service connections. User JWTs provide user authentication, and owning use cases
 check permissions. Internal handlers accept business input and enforce domain invariants.
 
-## Example
+### Example
 
 ```swift
 let server = GRPCServer(

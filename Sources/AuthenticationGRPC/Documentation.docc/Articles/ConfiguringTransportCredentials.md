@@ -2,7 +2,13 @@
 
 Use scoped configuration readers to select certificate files while keeping deployment defaults in the application.
 
-## Choose providers in the executable
+## Overview
+
+Transport credentials reach the application through a provider hierarchy and scoped readers. The
+sections below create that hierarchy in the executable, add a reader for a type that has none, and
+set out how to keep keys, validation, and secrets predictable.
+
+### Choose providers in the executable
 
 Swift Configuration separates the sources of configuration from the types that read it. The
 application creates the provider hierarchy, with environment overrides first:
@@ -36,7 +42,7 @@ extension InMemoryProvider {
 Include only the scopes the application uses. Temporal credentials are independent from service
 credentials. Overriding `TLS_CERTIFICATE_PATH` does not change `TEMPORAL_TLS_CERTIFICATE_PATH`.
 
-## Extend a type that has no native reader
+### Extend a type that has no native reader
 
 Check the pinned library for native Swift Configuration support first. For a type that lacks it,
 add a focused `Type+ConfigReader.swift` in the executable. Read relative keys and delegate to its
@@ -82,7 +88,7 @@ Transport-security adapters follow the same pattern: read `trustRootsPath` from 
 scope and take the existing reloader as a runtime dependency. Application paths belong in the
 default provider; ordinary library tuning defaults can remain in the adapter.
 
-## Keep configuration predictable
+### Keep configuration predictable
 
 Application-owned numeric duration keys include their units. `tls.refreshIntervalSeconds`
 becomes `TLS_REFRESH_INTERVAL_SECONDS`; the value is read as `Duration` in Swift. Preserve the
