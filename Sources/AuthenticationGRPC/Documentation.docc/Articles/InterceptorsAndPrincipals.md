@@ -2,7 +2,13 @@
 
 Authenticate users and forward their original credential between user RPCs.
 
-## RPC audiences
+## Overview
+
+Two interceptors carry user authentication across user RPCs, one on the server and one on the
+client. The sections below separate the RPC audiences, describe how a server binds the
+authenticated principal, and show how a client forwards the original token.
+
+### RPC audiences
 
 mTLS secures service-to-service connections. JWTs additionally authenticate users making these
 calls. Use separate public, user, and internal protobuf descriptors; scope bearer authentication,
@@ -13,7 +19,7 @@ Public operations validate their required credentials or proofs. Every peer admi
 internal listener's CA trust can call its internal RPCs. Internal operations accept business
 input and enforce resource relationships, state transitions, consistency, and idempotency.
 
-## Authenticate the user
+### Authenticate the user
 
 ``BearerAuthenticationInterceptor`` reads `authorization` metadata and calls
 `Authenticator.authenticate(_:)`. A successful return binds the identity and original token as
@@ -23,7 +29,7 @@ input and enforce resource relationships, state transitions, consistency, and id
 A missing token continues unbound. The user handler requires the identity and passes it to the
 owning use case, which checks permissions and resource access before side effects.
 
-## Forward the original JWT
+### Forward the original JWT
 
 Scope ``BearerPropagationInterceptor`` to upstream user descriptors:
 
